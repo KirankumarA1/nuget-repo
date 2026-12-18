@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@ViewData["Title"] - Raju Azure Training Hub</title>
+  <meta name="description" content="Practical Azure, DevOps, Kubernetes and Terraform training." />
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" asp-page="/Index"><span class="brand-mark">RA</span><span>RAJU AZURE<small> CLOUD TRAINING HUB</small></span></a>
+  <button class="menu-toggle" aria-label="Toggle navigation" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+  <nav class="nav">
+    <a asp-page="/Index">Home</a><a asp-page="/About">About</a><a asp-page="/Services">Services</a><a asp-page="/Videos">Videos</a><a asp-page="/Documents">Documents</a><a asp-page="/Testimonials">Testimonials</a><a class="nav-cta" asp-page="/Login">Login</a>
+  </nav>
+</header>
+<main>@RenderBody()</main>
+<footer class="footer"><div><strong>RAJU AZURE</strong><p>Learn by doing. Build real-world cloud skills.</p></div><div class="footer-links"><a asp-page="/Services">Training</a><a asp-page="/Documents">Class notes</a><a asp-page="/Payment">Payments</a><a asp-page="/Login">Student login</a></div><small>© @DateTime.UtcNow.Year Raju Azure Training Hub. Demo training website.</small></footer>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body></html>
