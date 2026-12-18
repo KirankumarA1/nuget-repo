@@ -1,3 +1,4 @@
+
 trigger:
 - main
 
@@ -5,41 +6,45 @@ pool:
   name: kiran-agent-pool
 
 variables:
-  BuildConfiguration: 'release'
+  BuildConfiguration: 'Release'
   BuildPlatform: 'AnyCPU'
-  solution: '**/*.sln'
   artifactName: 'drop'
 
 stages:
- - stage: Build
-   displayName: Build stage.net app
-   jobs:
-     - job: Build
-       displayName: Nuget restore and ms build
-       steps:
-          
-          - task: NuGetToolInstaller@1
-            inputs:
-              versionSpec: '8.0.1'
-              checkLatest: true
+- stage: Build
+  displayName: Build stage .NET app
 
-          - task: DotNetCoreCLI@2
-            inputs:
-              command: 'restore'
-              restoreSolution: '**/RajuAzureTrainingHub.csproj'
-              feedsToUse: 'select'
-          
-          - task: MSBuild@1
-            inputs:
-              solution: '**/*.RajuAzureTrainingHub.csproj'
-              msbuildArchitecture: 'x64'
-              platform: 'release'
-              configuration: 'Any cpu'
-              msbuildArguments: 'msbuildArgs: ''/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true'
-          
-          
-          - task: PublishBuildArtifacts@1
-            inputs:
-              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-              ArtifactName: 'drop'
-              publishLocation: 'Container'
+  jobs:
+  - job: Build
+    displayName: NuGet restore and MSBuild
+
+    steps:
+
+    - task: NuGetToolInstaller@1
+      displayName: Install NuGet
+      inputs:
+        versionSpec: '*'
+        checkLatest: true
+
+    - task: DotNetCoreCLI@2
+      displayName: NuGet Restore
+      inputs:
+        command: 'restore'
+        projects: '**/RajuAzureTrainingHub.csproj'
+        feedsToUse: 'select'
+
+    - task: MSBuild@1
+      displayName: MSBuild
+      inputs:
+        solution: '**/RajuAzureTrainingHub.csproj'
+        msbuildArchitecture: 'x64'
+        platform: '$(BuildPlatform)'
+        configuration: '$(BuildConfiguration)'
+        msbuildArguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(Build.ArtifactStagingDirectory)\RajuAzureTrainingHub.zip"'
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish Build Artifacts
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        ArtifactName: '$(artifactName)'
+        publishLocation: 'Container'
