@@ -51,7 +51,7 @@ stages:
         platform: '$(BuildPlatform)'
         configuration: '$(BuildConfiguration)'
         msbuildArguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(Build.ArtifactStagingDirectory)\RajuAzureTrainingHub.zip"'
-
+  
     # Publish Build Artifacts
     - task: PublishBuildArtifacts@1
       displayName: Publish Build Artifacts
