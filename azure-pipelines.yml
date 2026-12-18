@@ -23,20 +23,21 @@ stages:
               versionSpec: '8.0.1'
               checkLatest: true
 
+          
           - task: NuGetCommand@2
             inputs:
               command: 'restore'
-              restoreSolution: '**/*.sln'
+              restoreSolution: '**/*RajuAzureTrainingHub.csproj'
               feedsToUse: 'select'
-          
-
           - task: MSBuild@1
             inputs:
-              solution: '**/*.sln'
-              platform: 'Any CPU'
-              configuration: 'Build configuration'
-              msbuildArguments: 'msbuildArgs: ''''/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true'
-
+              solution: '**/*.RajuAzureTrainingHub.csproj'
+              msbuildArchitecture: 'x64'
+              platform: 'release'
+              configuration: 'Any cpu'
+              msbuildArguments: 'msbuildArgs: ''/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true'
+          
+          
           - task: PublishBuildArtifacts@1
             inputs:
               PathtoPublish: '$(Build.ArtifactStagingDirectory)'
