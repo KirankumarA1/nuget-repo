@@ -2,66 +2,43 @@ trigger:
 - main
 
 pool:
-  vmImage: ubuntu-latest
+  name: kiran-agent-pool
 
 variables:
-  buildConfiguration: Release
-  projectPath: RajuAzureTrainingHub.csproj
-  artifactName: dotnet-webapp
+  BuildConfiguration: 'release'
+  BuildPlatform: 'AnyCPU'
+  solution: '**/*.sln'
+  artifactName: 'drop'
 
 stages:
-- stage: Build
-  displayName: Build and publish .NET application
-  jobs:
-  - job: Build
-    steps:
-    - task: UseDotNet@2
-      displayName: Install .NET SDK 10
-      inputs:
-        packageType: sdk
-        version: 10.x
-    - script: dotnet restore $(projectPath)
-      displayName: Restore
-    - script: dotnet build $(projectPath) --configuration $(buildConfiguration) --no-restore
-      displayName: Build
-    - script: dotnet publish $(projectPath) --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
-      displayName: Publish
-    - task: ArchiveFiles@2
-      displayName: Create deployment ZIP
-      inputs:
-        rootFolderOrFile: $(Build.ArtifactStagingDirectory)/publish
-        includeRootFolder: false
-        archiveType: zip
-        archiveFile: $(Build.ArtifactStagingDirectory)/RajuAzureTrainingHub.zip
-        replaceExistingArchive: true
-    - task: PublishBuildArtifacts@1
-      displayName: Publish pipeline artifact
-      inputs:
-        PathtoPublish: $(Build.ArtifactStagingDirectory)/RajuAzureTrainingHub.zip
-        ArtifactName: $(artifactName)
-        publishLocation: Container
+ - stage: Build
+   displayName: Build stage.net app
+   jobs:
+     - job: Build
+       displayName: Nuget restore and ms build
+       steps:
+          
+          - task: NuGetToolInstaller@1
+            inputs:
+              versionSpec: 'latest'
+              checkLatest: true
 
-- stage: Deploy
-  displayName: Deploy to Azure App Service
-  dependsOn: Build
-  condition: succeeded()
-  jobs:
-  - deployment: DeployWeb
-    environment: production
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - task: DownloadBuildArtifacts@1
+          - task: NuGetCommand@2
             inputs:
-              buildType: current
-              downloadType: single
-              artifactName: $(artifactName)
-              downloadPath: $(Pipeline.Workspace)
-          - task: AzureWebApp@1
-            displayName: Deploy ZIP to Azure App Service
+              command: 'restore'
+              restoreSolution: '**/*.sln'
+              feedsToUse: 'select'
+          
+
+          - task: MSBuild@1
             inputs:
-              azureSubscription: YOUR-AZURE-SERVICE-CONNECTION
-              appType: webAppLinux
-              appName: YOUR-APP-SERVICE-NAME
-              package: $(Pipeline.Workspace)/$(artifactName)/RajuAzureTrainingHub.zip
+              solution: '**/*.sln'
+              platform: 'Any CPU'
+              configuration: 'Build configuration'
+              msbuildArguments: 'msbuildArgs: ''''/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true'
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'drop'
+              publishLocation: 'Container'
