@@ -20,12 +20,21 @@ stages:
 
     steps:
 
+    # Install .NET 10 SDK
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: 'sdk'
+        version: '10.x'
+
+    # Install NuGet
     - task: NuGetToolInstaller@1
       displayName: Install NuGet
       inputs:
         versionSpec: '*'
         checkLatest: true
 
+    # NuGet Restore
     - task: DotNetCoreCLI@2
       displayName: NuGet Restore
       inputs:
@@ -33,6 +42,7 @@ stages:
         projects: '**/RajuAzureTrainingHub.csproj'
         feedsToUse: 'select'
 
+    # MSBuild
     - task: MSBuild@1
       displayName: MSBuild
       inputs:
@@ -42,6 +52,7 @@ stages:
         configuration: '$(BuildConfiguration)'
         msbuildArguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(Build.ArtifactStagingDirectory)\RajuAzureTrainingHub.zip"'
 
+    # Publish Build Artifacts
     - task: PublishBuildArtifacts@1
       displayName: Publish Build Artifacts
       inputs:
