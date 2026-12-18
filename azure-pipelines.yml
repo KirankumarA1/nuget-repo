@@ -23,12 +23,12 @@ stages:
               versionSpec: '8.0.1'
               checkLatest: true
 
-          
-          - task: NuGetCommand@2
+          - task: DotNetCoreCLI@2
             inputs:
               command: 'restore'
-              restoreSolution: '**/*RajuAzureTrainingHub.csproj'
+              restoreSolution: '**/RajuAzureTrainingHub.csproj'
               feedsToUse: 'select'
+          
           - task: MSBuild@1
             inputs:
               solution: '**/*.RajuAzureTrainingHub.csproj'
