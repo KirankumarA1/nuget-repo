@@ -8,42 +8,37 @@ pool:
 variables:
   BuildConfiguration: 'Release'
   BuildPlatform: 'AnyCPU'
-  artifactName: 'drop'
 
 stages:
+
+# STAGE 1: BUILD
 - stage: Build
   displayName: Build stage .NET app
 
   jobs:
   - job: Build
-    displayName: NuGet restore and MSBuild
+    displayName: NuGet restore and Build
 
     steps:
 
-    # Install .NET 10 SDK
     - task: UseDotNet@2
       displayName: Install .NET 10 SDK
       inputs:
         packageType: 'sdk'
         version: '10.x'
 
-    # Install NuGet
     - task: NuGetToolInstaller@1
       displayName: Install NuGet
       inputs:
         versionSpec: '*'
         checkLatest: true
 
-    # NuGet Restore
     - task: DotNetCoreCLI@2
       displayName: Restore
       inputs:
         command: 'restore'
         projects: '**/RajuAzureTrainingHub.csproj'
-        feedsToUse: 'select'
 
-        
-    # Build .NET 10 project
     - task: DotNetCoreCLI@2
       displayName: Build
       inputs:
@@ -51,7 +46,6 @@ stages:
         projects: '**/RajuAzureTrainingHub.csproj'
         arguments: '--configuration $(BuildConfiguration)'
 
-    # Publish Build Artifacts
     - task: DotNetCoreCLI@2
       displayName: Publish .NET Application
       inputs:
@@ -59,45 +53,53 @@ stages:
         publishWebProjects: false
         projects: '**/RajuAzureTrainingHub.csproj'
         arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish'
-        zipAfterPublish: false
 
-    # Publish Pipeline Artifact
+    # Create ZIP file
+    - task: ArchiveFiles@2
+      displayName: Create WebApp ZIP
+      inputs:
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/RajuAzureTrainingHub.zip'
+        replaceExistingArchive: true
+
+    # Publish Artifact
     - task: PublishPipelineArtifact@1
       displayName: Publish Artifact
       inputs:
-        targetPath: '$(Build.ArtifactStagingDirectory)/publish'
+        targetPath: '$(Build.ArtifactStagingDirectory)/RajuAzureTrainingHub.zip'
         artifact: 'RajuAzureTrainingHub'
+
+# STAGE 2: DEPLOY
 - stage: Deploy
-
-  displayName: 'Deploy to Azure Web App'
-
+  displayName: Deploy to Azure Web App
   dependsOn: Build
-
   condition: succeeded()
 
   jobs:
-
   - deployment: DeployWebApp
-
-    displayName: 'Deploy .NET Web App'
+    displayName: Deploy .NET Web App
     environment: 'Production'
+
     strategy:
-     runOnce:
-      deploy:
-         steps:
+      runOnce:
+        deploy:
+          steps:
 
-           - task: DownloadPipelineArtifact@2
-             inputs:
-               buildType: 'current'
-               artifactName: 'RajuAzureTrainingHub'
-               targetPath: '$(Pipeline.Workspace)/RajuAzureTrainingHub'
+          - task: DownloadPipelineArtifact@2
+            displayName: Download Artifact
+            inputs:
+              buildType: 'current'
+              artifact: 'RajuAzureTrainingHub'
+              path: '$(Pipeline.Workspace)/RajuAzureTrainingHub'
 
-           - task: AzureRmWebAppDeployment@5
-             inputs:
-               ConnectionType: 'AzureRM'
-               azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
-               appType: 'webAppLinux'
-               WebAppName: 'dotnet-webapp'
-               packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
-               RuntimeStack: 'DOTNETCORE|10.0'
-               DeploymentTypeLinux: 'zipDeploy'
+          - task: AzureRmWebAppDeployment@5
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
+              appType: 'webAppLinux'
+              WebAppName: 'dotnet-webapp'
+              packageForLinux: '''$(Pipeline.Workspace)/RajuAzureTrainingHub/RajuAzureTrainingHub.zip'''
+              RuntimeStack: 'DOTNETCORE|10.0'
+              DeploymentTypeLinux: 'zipDeploy'
