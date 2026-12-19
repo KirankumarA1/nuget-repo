@@ -52,8 +52,18 @@ stages:
         arguments: '--configuration $(BuildConfiguration)'
 
     # Publish Build Artifacts
+    - task: DotNetCoreCLI@2
+      displayName: Publish .NET Application
+      inputs:
+        command: 'publish'
+        publishWebProjects: false
+        projects: '**/RajuAzureTrainingHub.csproj'
+        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish'
+        zipAfterPublish: false
+
+    # Publish Pipeline Artifact
     - task: PublishPipelineArtifact@1
       displayName: Publish Artifact
       inputs:
-        targetPath: '$(Build.ArtifactStagingDirectory)'
+        targetPath: '$(Build.ArtifactStagingDirectory)/publish'
         artifact: 'RajuAzureTrainingHub'
