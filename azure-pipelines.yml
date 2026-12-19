@@ -100,6 +100,6 @@ stages:
               azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
               appType: 'webAppLinux'
               WebAppName: 'dotnet-webapp'
-              packageForLinux: '''$(Pipeline.Workspace)/RajuAzureTrainingHub/RajuAzureTrainingHub.zip'''
+              packageForLinux: '$(Pipeline.Workspace)/RajuAzureTrainingHub/RajuAzureTrainingHub.zip'
               RuntimeStack: 'DOTNETCORE|10.0'
               DeploymentTypeLinux: 'zipDeploy'
