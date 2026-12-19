@@ -41,17 +41,15 @@ stages:
         command: 'restore'
         projects: '**/RajuAzureTrainingHub.csproj'
         feedsToUse: 'select'
-
-    # MSBuild
-    - task: MSBuild@1
-      displayName: MSBuild
+        
+    # Build .NET 10 project
+    - task: DotNetCoreCLI@2
+      displayName: Build .NET 10 Project
       inputs:
-        solution: '**/RajuAzureTrainingHub.csproj'
-        msbuildArchitecture: 'x64'
-        platform: '$(BuildPlatform)'
-        configuration: '$(BuildConfiguration)'
-        msbuildArguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(Build.ArtifactStagingDirectory)\RajuAzureTrainingHub.zip"'
-  
+        command: 'build'
+        projects: '**/RajuAzureTrainingHub.csproj'
+        arguments: '--configuration $(BuildConfiguration)'
+
     # Publish Build Artifacts
     - task: PublishBuildArtifacts@1
       displayName: Publish Build Artifacts
