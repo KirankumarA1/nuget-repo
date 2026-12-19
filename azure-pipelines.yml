@@ -67,3 +67,30 @@ stages:
       inputs:
         targetPath: '$(Build.ArtifactStagingDirectory)/publish'
         artifact: 'RajuAzureTrainingHub'
+- stage: Deploy
+
+  displayName: 'Deploy to Azure Web App'
+
+  dependsOn: Build
+
+  condition: succeeded()
+
+  jobs:
+
+  - deployment: DeployWebApp
+
+    displayName: 'Deploy .NET Web App'
+    environment: 'Production'
+    strategy:
+     runOnce:
+      deploy:
+         steps:
+         - task: AzureRmWebAppDeployment@5
+           inputs:
+             ConnectionType: 'AzureRM'
+             azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
+             appType: 'webAppLinux'
+             WebAppName: 'dotnet-webapp'
+             packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+             RuntimeStack: 'DOTNETCORE|10.0'
+             DeploymentTypeLinux: 'zipDeploy'
