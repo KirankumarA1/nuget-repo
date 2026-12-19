@@ -85,12 +85,19 @@ stages:
      runOnce:
       deploy:
          steps:
-         - task: AzureRmWebAppDeployment@5
-           inputs:
-             ConnectionType: 'AzureRM'
-             azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
-             appType: 'webAppLinux'
-             WebAppName: 'dotnet-webapp'
-             packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
-             RuntimeStack: 'DOTNETCORE|10.0'
-             DeploymentTypeLinux: 'zipDeploy'
+
+           - task: DownloadPipelineArtifact@2
+             inputs:
+               buildType: 'current'
+               artifactName: 'RajuAzureTrainingHub'
+               targetPath: '$(Pipeline.Workspace)/RajuAzureTrainingHub'
+
+           - task: AzureRmWebAppDeployment@5
+             inputs:
+               ConnectionType: 'AzureRM'
+               azureSubscription: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
+               appType: 'webAppLinux'
+               WebAppName: 'dotnet-webapp'
+               packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+               RuntimeStack: 'DOTNETCORE|10.0'
+               DeploymentTypeLinux: 'zipDeploy'
