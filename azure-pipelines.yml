@@ -41,6 +41,7 @@ stages:
         command: 'restore'
         projects: '**/RajuAzureTrainingHub.csproj'
         feedsToUse: 'select'
+
         
     # Build .NET 10 project
     - task: DotNetCoreCLI@2
@@ -51,9 +52,8 @@ stages:
         arguments: '--configuration $(BuildConfiguration)'
 
     # Publish Build Artifacts
-    - task: PublishBuildArtifacts@1
-      displayName: Publish Build Artifacts
+    - task: PublishPipelineArtifact@1
+      displayName: Publish Artifact
       inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-        ArtifactName: '$(artifactName)'
-        publishLocation: 'Container'
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifact: 'RajuAzureTrainingHub'
